@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { q, useHapusReferensi, useTambahReferensi } from "../api.ts";
+import { q, useHapusReferensi, useRestore, useTambahReferensi } from "../api.ts";
 import type { JenisReferensi, ReferensiItem } from "../shared/types.ts";
 import { FormError, QueryGate } from "../components/ui.tsx";
 
@@ -25,6 +25,8 @@ export function ReferensiPage() {
         </div>
         <a className="btn" href="/api/backup" download>Unduh backup data (JSON)</a>
       </div>
+
+      <Pulihkan />
 
       <QueryGate query={ref}>
         {(data) => (
@@ -55,6 +57,57 @@ export function ReferensiPage() {
         </QueryGate>
       </section>
     </>
+  );
+}
+
+function Pulihkan() {
+  const restore = useRestore();
+  const [pesan, setPesan] = useState<string | null>(null);
+  const [errBaca, setErrBaca] = useState<string | null>(null);
+
+  const pilih = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    setPesan(null);
+    setErrBaca(null);
+    if (!file) return;
+    let isi: unknown;
+    try {
+      isi = JSON.parse(await file.text());
+    } catch {
+      return setErrBaca(`${file.name} bukan file backup JSON yang valid.`);
+    }
+    const ok = window.confirm(
+      `Pulihkan dari ${file.name}?\n\nSemua data di aplikasi ini (obat, transaksi, SO, referensi) akan DIGANTI dengan isi file. Unduh backup data sekarang dulu jika ragu.`,
+    );
+    if (!ok) return;
+    restore.mutate(isi, {
+      onSuccess: (r) => {
+        const d = r.dipulihkan;
+        setPesan(`Data dipulihkan: ${d.obat} obat, ${d.masuk} masuk, ${d.keluar} keluar, ${d.so} baris SO.`);
+      },
+    });
+  };
+
+  return (
+    <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="pulihkan">
+      <div className="panel-head">
+        <h2 id="pulihkan">Pindahkan data antar komputer atau server</h2>
+      </div>
+      <div className="panel-body" style={{ display: "grid", gap: 10 }}>
+        <p style={{ margin: 0 }}>
+          Unduh backup di tempat asal, lalu pulihkan di tempat tujuan. Pemulihan <b>mengganti seluruh data</b> di sini dengan isi file.
+        </p>
+        <label className="field" style={{ maxWidth: 420 }}>
+          Pulihkan dari file backup (.json)
+          <input type="file" accept="application/json,.json" onChange={pilih} disabled={restore.isPending} />
+        </label>
+        {restore.isPending && <p className="muted" role="status" style={{ margin: 0 }}>Memulihkan data…</p>}
+        {pesan && <div className="note" role="status">{pesan}</div>}
+        {errBaca && <div className="alert" role="alert">{errBaca}</div>}
+        <FormError error={restore.error} />
+      </div>
+    </section>
   );
 }
 

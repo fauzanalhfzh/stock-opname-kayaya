@@ -47,7 +47,7 @@ export const q = {
 };
 
 /** Setiap perubahan bisa memengaruhi stok, dashboard, dan SO, jadi semua cache disegarkan. */
-function useSimpan<V>(fn: (v: V) => Promise<unknown>) {
+function useSimpan<V, R = unknown>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries() });
 }
@@ -66,6 +66,9 @@ export const useSimpanKeluar = () =>
 export const useSimpanSo = () =>
   useSimpan(({ id, data }: { id?: number; data: SoInput }) => (id ? kirim("PUT", `/so/${id}`, data) : kirim("POST", "/so", data)));
 export const useHapusBaris = (tabel: "masuk" | "keluar" | "so") => useSimpan((id: number) => hapus(`/${tabel}/${id}`));
+
+export const useRestore = () =>
+  useSimpan((isi: unknown) => kirim("POST", "/restore", isi) as Promise<{ dipulihkan: Record<string, number> }>);
 
 export const useTambahReferensi = () => useSimpan((v: { jenis: string; nilai: string }) => kirim("POST", "/referensi", v));
 export const useHapusReferensi = () => useSimpan((id: number) => hapus(`/referensi/${id}`));

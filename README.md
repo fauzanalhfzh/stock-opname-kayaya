@@ -14,10 +14,53 @@ Node.js 24 atau lebih baru.
 ```bash
 npm install
 npm run build
-npm start
+APP_PASSWORD=<kata-sandi> npm start
 ```
 
-Buka http://localhost:3001. Komputer lain di jaringan yang sama bisa membuka `http://<IP komputer ini>:3001`.
+Buka http://localhost:3001, masuk dengan nama `admin` dan kata sandi tadi. Komputer lain di jaringan yang sama bisa membuka `http://<IP komputer ini>:3001`.
+
+`npm start` menolak jalan tanpa `APP_PASSWORD`. Jika hanya dipakai di jaringan internal dan memang tanpa kata sandi, isi `ALLOW_NO_AUTH=1`.
+
+## Deploy ke hosting
+
+Aplikasi ini butuh server Node yang terus berjalan dan **disk permanen** untuk file database SQLite. Karena itu tidak cocok untuk Vercel atau Netlify (servernya tidak permanen dan filenya hilang).
+
+Variabel yang perlu diisi di hosting:
+
+| Variabel | Isi |
+| --- | --- |
+| `APP_PASSWORD` | Kata sandi masuk aplikasi (wajib) |
+| `APP_USER` | Nama pengguna, bawaan `admin` |
+| `DB_PATH` | Lokasi database di disk permanen, misal `/data/stok-obat.db` |
+| `PORT` | Biasanya diisi otomatis oleh hosting |
+
+### Railway
+
+1. New Project → Deploy from GitHub repo → pilih repo ini. Railway memakai `Dockerfile` di repo.
+2. Di service: tab **Volumes** → tambah volume, mount path `/data`.
+3. Tab **Variables**: isi `APP_PASSWORD` (dan `DB_PATH=/data/stok-obat.db` jika tidak memakai Dockerfile).
+4. Tab **Settings** → Networking → Generate Domain. Healthcheck path: `/api/health`.
+
+### Render
+
+Web Service dari repo ini (runtime Docker), tambahkan **Persistent Disk** dengan mount path `/data`, lalu isi `APP_PASSWORD`. Persistent disk di Render hanya ada di paket berbayar.
+
+### VPS (Ubuntu, dsb.)
+
+```bash
+git clone <repo> stok-obat && cd stok-obat
+npm ci && npm run build
+APP_PASSWORD=<kata-sandi> DB_PATH=/var/lib/stok-obat/stok-obat.db PORT=3001 npm start
+```
+
+Jalankan sebagai layanan (systemd atau pm2) dan pasang HTTPS di depannya (Caddy atau Nginx). Tanpa HTTPS, kata sandi terkirim tanpa enkripsi.
+
+### Memindahkan data ke server
+
+Database lokal tidak ikut ter-push (folder `data/` ada di `.gitignore`). Untuk memindahkannya:
+
+1. Di aplikasi lokal: **Referensi → Unduh backup data (JSON)**.
+2. Di aplikasi yang sudah online: **Referensi → Pulihkan dari file backup**, pilih file tadi.
 
 ## Menjalankan saat mengembangkan
 

@@ -8,8 +8,10 @@ import {
 
 /** Kesalahan input yang ditampilkan apa adanya ke pengguna (HTTP 400/404/409). */
 export class InputError extends Error {
-  constructor(message: string, public status: 400 | 404 | 409 = 400) {
+  status: 400 | 404 | 409;
+  constructor(message: string, status: 400 | 404 | 409 = 400) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -431,6 +433,41 @@ export function dashboard(dari: string, sampai: string, batasEd: number): Dashbo
       .sort((a, b) => a.stok - b.stok)
       .map(({ id, kode, nama, satuan, stok, stok_min, status }) => ({ id, kode, nama, satuan, stok, stok_min, status })),
   };
+}
+
+// Kolom per tabel, urut sesuai ketergantungan (obat dulu, transaksi sesudahnya).
+const KOLOM_BACKUP = {
+  obat: ["id", "kode", "nama", "kategori", "satuan", "harga", "stok_min", "stok_awal", "aktif"],
+  referensi: ["id", "jenis", "nilai"],
+  masuk: ["id", "tanggal", "no_faktur", "supplier", "obat_id", "batch", "ed", "jumlah", "harga_beli", "keterangan"],
+  keluar: ["id", "tanggal", "no_bukti", "pasien", "obat_id", "jumlah", "harga", "keterangan"],
+  so: ["id", "tanggal", "obat_id", "rak", "batch", "ed", "fisik", "keterangan"],
+  riwayat_kode: ["id", "obat_id", "kode_lama", "kode_baru", "waktu"],
+} as const;
+
+/** Ganti seluruh isi database dengan isi file backup JSON. Gagal = tidak ada yang berubah. */
+export function restore(data: unknown) {
+  if (!data || typeof data !== "object") throw new InputError("File backup tidak terbaca.");
+  const d = data as Record<string, unknown>;
+  for (const t of Object.keys(KOLOM_BACKUP))
+    if (!Array.isArray(d[t])) throw new InputError(`File backup tidak lengkap: bagian "${t}" tidak ada. Pakai file dari tombol Unduh backup.`);
+  const hasil: Record<string, number> = {};
+  tx(() => {
+    for (const t of ["so", "keluar", "masuk", "riwayat_kode", "obat", "referensi"]) db.exec(`DELETE FROM ${t}`);
+    for (const [t, kolom] of Object.entries(KOLOM_BACKUP)) {
+      const ins = db.prepare(`INSERT INTO ${t} (${kolom.join(", ")}) VALUES (${kolom.map(() => "?").join(", ")})`);
+      const rows = d[t] as Record<string, unknown>[];
+      rows.forEach((r, i) => {
+        try {
+          ins.run(...kolom.map((k) => (r[k] ?? null) as string | number | null));
+        } catch (e) {
+          throw new InputError(`Data "${t}" baris ${i + 1} tidak valid: ${(e as Error).message}`);
+        }
+      });
+      hasil[t] = rows.length;
+    }
+  });
+  return hasil;
 }
 
 export function backup() {

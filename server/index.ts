@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import { basicAuth } from "hono/basic-auth";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { existsSync } from "node:fs";
@@ -6,8 +7,23 @@ import { dbPath } from "./db.ts";
 import * as repo from "./repo.ts";
 import { hariIni } from "../src/shared/types.ts";
 
+// --prod dipakai oleh `npm start` di server hosting.
+const prod = process.argv.includes("--prod");
+const user = process.env.APP_USER ?? "admin";
+const password = process.env.APP_PASSWORD;
+
+if (prod && !password && process.env.ALLOW_NO_AUTH !== "1") {
+  console.error("APP_PASSWORD belum diisi. Di server publik aplikasi ini wajib dikunci kata sandi.");
+  console.error("Isi variabel APP_PASSWORD (dan opsional APP_USER), atau ALLOW_NO_AUTH=1 jika hanya dipakai di jaringan internal.");
+  process.exit(1);
+}
+
 const app = new Hono();
 const api = new Hono();
+
+// Untuk pemeriksaan kesehatan dari layanan hosting; tidak membuka data apa pun.
+app.get("/api/health", (c) => c.json({ ok: true }));
+if (password) app.use("*", basicAuth({ username: user, password, realm: "Stok Obat" }));
 
 const idParam = (c: Context) => {
   const id = Number(c.req.param("id"));
@@ -69,6 +85,8 @@ api.get("/backup", (c) => {
   return c.json(repo.backup());
 });
 
+api.post("/restore", async (c) => c.json({ dipulihkan: repo.restore(await body(c)) }));
+
 api.onError((err, c) => {
   if (err instanceof repo.InputError) return c.json({ pesan: err.message }, err.status);
   console.error(err);
@@ -85,8 +103,9 @@ if (existsSync("dist/index.html")) {
   app.get("*", serveStatic({ path: "./dist/index.html" }));
 }
 
-// API_PORT, bukan PORT: banyak alat dev mengisi PORT untuk server Vite.
-const port = Number(process.env.API_PORT ?? 3001);
+// Saat dev dipakai API_PORT, karena alat dev sering mengisi PORT untuk server Vite.
+// Di hosting (--prod), PORT dari penyedia hosting dipakai.
+const port = Number(process.env.API_PORT ?? (prod ? process.env.PORT : undefined) ?? 3001);
 serve({ fetch: app.fetch, port }, () => {
-  console.log(`Server stok obat jalan di http://localhost:${port}  (database: ${dbPath})`);
+  console.log(`Server stok obat jalan di port ${port}  (database: ${dbPath}, kata sandi: ${password ? "aktif" : "TIDAK aktif"})`);
 });
