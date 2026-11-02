@@ -1,0 +1,92 @@
+import { Hono, type Context } from "hono";
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { existsSync } from "node:fs";
+import { dbPath } from "./db.ts";
+import * as repo from "./repo.ts";
+import { hariIni } from "../src/shared/types.ts";
+
+const app = new Hono();
+const api = new Hono();
+
+const idParam = (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id < 1) throw new repo.InputError("ID tidak valid.");
+  return id;
+};
+const body = async (c: Context) => {
+  try {
+    return (await c.req.json()) as Record<string, unknown>;
+  } catch {
+    throw new repo.InputError("Data yang dikirim tidak terbaca.");
+  }
+};
+
+api.get("/obat", (c) => c.json(repo.daftarObat()));
+api.post("/obat", async (c) => c.json(repo.tambahObat(await body(c)), 201));
+api.put("/obat/:id", async (c) => c.json(repo.ubahObat(idParam(c), await body(c))));
+api.delete("/obat/:id", (c) => (repo.hapusObat(idParam(c)), c.body(null, 204)));
+api.get("/riwayat-kode", (c) => c.json(repo.riwayatKode()));
+
+api.get("/masuk", (c) => c.json(repo.daftarMasuk(c.req.query("dari"), c.req.query("sampai"))));
+api.post("/masuk", async (c) => c.json({ id: repo.simpanMasuk(await body(c)) }, 201));
+api.put("/masuk/:id", async (c) => c.json({ id: repo.simpanMasuk(await body(c), idParam(c)) }));
+api.delete("/masuk/:id", (c) => (repo.hapusBaris("masuk", idParam(c)), c.body(null, 204)));
+
+api.get("/keluar", (c) => c.json(repo.daftarKeluar(c.req.query("dari"), c.req.query("sampai"))));
+api.post("/keluar", async (c) => c.json({ id: repo.simpanKeluar(await body(c)) }, 201));
+api.put("/keluar/:id", async (c) => c.json({ id: repo.simpanKeluar(await body(c), idParam(c)) }));
+api.delete("/keluar/:id", (c) => (repo.hapusBaris("keluar", idParam(c)), c.body(null, 204)));
+
+api.get("/so/sesi", (c) => c.json(repo.sesiSo()));
+api.get("/so", (c) => {
+  const t = c.req.query("tanggal");
+  if (!t) throw new repo.InputError("Tanggal SO wajib dipilih.");
+  return c.json(repo.grupSo(t));
+});
+api.post("/so", async (c) => c.json({ id: repo.simpanSo(await body(c)) }, 201));
+api.put("/so/:id", async (c) => c.json({ id: repo.simpanSo(await body(c), idParam(c)) }));
+api.delete("/so/:id", (c) => (repo.hapusBaris("so", idParam(c)), c.body(null, 204)));
+
+api.get("/referensi", (c) => c.json(repo.daftarReferensi()));
+api.post("/referensi", async (c) => {
+  const b = await body(c);
+  repo.tambahReferensi(b.jenis, b.nilai);
+  return c.json(repo.daftarReferensi(), 201);
+});
+api.delete("/referensi/:id", (c) => (repo.hapusReferensi(idParam(c)), c.body(null, 204)));
+
+api.get("/dashboard", (c) => {
+  const today = hariIni();
+  const dari = c.req.query("dari") ?? `${today.slice(0, 7)}-01`;
+  const sampai = c.req.query("sampai") ?? today;
+  const batas = Number(c.req.query("batasEd") ?? 90);
+  return c.json(repo.dashboard(dari, sampai, Number.isFinite(batas) ? batas : 90));
+});
+
+api.get("/backup", (c) => {
+  c.header("Content-Disposition", `attachment; filename="backup-stok-obat-${hariIni()}.json"`);
+  return c.json(repo.backup());
+});
+
+api.onError((err, c) => {
+  if (err instanceof repo.InputError) return c.json({ pesan: err.message }, err.status);
+  console.error(err);
+  return c.json({ pesan: "Terjadi kesalahan di server. Coba lagi, atau periksa log server." }, 500);
+});
+api.notFound((c) => c.json({ pesan: "Alamat API tidak ditemukan." }, 404));
+
+app.route("/api", api);
+app.all("/api/*", (c) => c.json({ pesan: "Alamat API tidak ditemukan." }, 404));
+
+// Mode produksi: sajikan hasil build frontend dari folder dist.
+if (existsSync("dist/index.html")) {
+  app.use("/*", serveStatic({ root: "./dist" }));
+  app.get("*", serveStatic({ path: "./dist/index.html" }));
+}
+
+// API_PORT, bukan PORT: banyak alat dev mengisi PORT untuk server Vite.
+const port = Number(process.env.API_PORT ?? 3001);
+serve({ fetch: app.fetch, port }, () => {
+  console.log(`Server stok obat jalan di http://localhost:${port}  (database: ${dbPath})`);
+});
