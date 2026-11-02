@@ -33,6 +33,7 @@ Variabel yang perlu diisi di hosting:
 | `APP_USER` | Nama pengguna, bawaan `admin` |
 | `DB_PATH` | Lokasi database di disk permanen, misal `/data/stok-obat.db` |
 | `PORT` | Biasanya diisi otomatis oleh hosting |
+| `HOST` | Isi `127.0.0.1` jika di depannya ada Caddy/Nginx di mesin yang sama |
 
 ### Railway
 

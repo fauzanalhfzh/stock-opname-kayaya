@@ -106,6 +106,7 @@ if (existsSync("dist/index.html")) {
 // Saat dev dipakai API_PORT, karena alat dev sering mengisi PORT untuk server Vite.
 // Di hosting (--prod), PORT dari penyedia hosting dipakai.
 const port = Number(process.env.API_PORT ?? (prod ? process.env.PORT : undefined) ?? 3001);
-serve({ fetch: app.fetch, port }, () => {
+// HOST=127.0.0.1 membatasi akses hanya lewat reverse proxy (Caddy/Nginx) di mesin yang sama.
+serve({ fetch: app.fetch, port, hostname: process.env.HOST || undefined }, () => {
   console.log(`Server stok obat jalan di port ${port}  (database: ${dbPath}, kata sandi: ${password ? "aktif" : "TIDAK aktif"})`);
 });
