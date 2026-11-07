@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { q, useHapusBaris, useSimpanSo } from "../api.ts";
 import { hariIni, type Obat, type SoBatch, type SoGroup } from "../shared/types.ts";
 import { num, rupiah, sisaHariTeks, STATUS_ED, tanggal } from "../format.ts";
-import { Dialog, FormError, QueryGate, Status } from "../components/ui.tsx";
+import { Dialog, EksporLink, FormError, QueryGate, Status } from "../components/ui.tsx";
 import { Field, keAngka, ObatSelect, SuggestInput } from "../components/fields.tsx";
 
 type Edit = { batch: SoBatch | null; obat_id?: number };
@@ -32,7 +32,10 @@ export function OpnamePage() {
           <h1>Stock Opname</h1>
           <p>Hitung fisik per batch. Selisih dihitung per obat: total fisik semua batch − stok sistem pada tanggal SO.</p>
         </div>
-        <button type="button" className="primary" disabled={!tgl} onClick={() => setEdit({ batch: null })}>Tambah hasil hitung</button>
+        <div className="head-actions">
+          {sesiAda && <EksporLink jenis="so" params={{ tanggal: tgl }} />}
+          <button type="button" className="primary" disabled={!tgl} onClick={() => setEdit({ batch: null })}>Tambah hasil hitung</button>
+        </div>
       </div>
 
       <div className="toolbar">

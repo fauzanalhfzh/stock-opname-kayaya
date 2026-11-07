@@ -4,7 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { q, useHapusBaris, useSimpanKeluar } from "../api.ts";
 import { hariIni, type Keluar } from "../shared/types.ts";
 import { num, rupiah, tanggal } from "../format.ts";
-import { DataTable, Dialog, FormError, QueryGate } from "../components/ui.tsx";
+import { DataTable, Dialog, EksporLink, FormError, QueryGate } from "../components/ui.tsx";
 import { Field, keAngka, ObatSelect } from "../components/fields.tsx";
 import { Periode } from "../components/Periode.tsx";
 
@@ -51,7 +51,10 @@ export function KeluarPage() {
           <h1>Obat Keluar</h1>
           <p>Penjualan atau penyerahan obat. Harga dicatat saat transaksi, jadi perubahan harga di Data Obat tidak mengubah penjualan lama.</p>
         </div>
-        <button type="button" className="primary" onClick={() => setEdit("baru")}>Catat obat keluar</button>
+        <div className="head-actions">
+          <EksporLink jenis="keluar" params={{ dari, sampai }} />
+          <button type="button" className="primary" onClick={() => setEdit("baru")}>Catat obat keluar</button>
+        </div>
       </div>
       <div className="toolbar">
         <Field label="Cari"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="obat, pasien, no. bukti" /></Field>

@@ -5,6 +5,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { existsSync } from "node:fs";
 import { dbPath } from "./db.ts";
 import * as repo from "./repo.ts";
+import * as ekspor from "./export.ts";
 import { hariIni } from "../src/shared/types.ts";
 
 // --prod dipakai oleh `npm start` di server hosting.
@@ -86,6 +87,18 @@ api.get("/backup", (c) => {
 });
 
 api.post("/restore", async (c) => c.json({ dipulihkan: repo.restore(await body(c)) }));
+
+const kirimExcel = (c: Context, f: ekspor.HasilEkspor) =>
+  c.body(new Uint8Array(f.isi), 200, {
+    "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "Content-Disposition": `attachment; filename="${f.nama}"`,
+  });
+api.get("/ekspor/lengkap", async (c) => kirimExcel(c, await ekspor.eksporLengkap()));
+api.get("/ekspor/obat", async (c) =>
+  kirimExcel(c, await ekspor.eksporObat({ cari: c.req.query("cari"), status: c.req.query("status"), nonaktif: c.req.query("nonaktif") === "1" })));
+api.get("/ekspor/masuk", async (c) => kirimExcel(c, await ekspor.eksporMasuk(c.req.query("dari"), c.req.query("sampai"))));
+api.get("/ekspor/keluar", async (c) => kirimExcel(c, await ekspor.eksporKeluar(c.req.query("dari"), c.req.query("sampai"))));
+api.get("/ekspor/so", async (c) => kirimExcel(c, await ekspor.eksporSo(c.req.query("tanggal") ?? "")));
 
 api.onError((err, c) => {
   if (err instanceof repo.InputError) return c.json({ pesan: err.message }, err.status);

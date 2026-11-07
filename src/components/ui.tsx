@@ -81,6 +81,18 @@ export function FormError({ error }: { error: Error | null }) {
   return <div className="alert" role="alert">{error.message}</div>;
 }
 
+/** Tautan unduh file Excel; parameter kosong tidak ikut dikirim. Tautan biasa supaya login browser ikut terkirim. */
+export function EksporLink({ jenis, params, label = "Ekspor Excel" }: {
+  jenis: "lengkap" | "obat" | "masuk" | "keluar" | "so";
+  params?: Record<string, string | undefined>;
+  label?: string;
+}) {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(params ?? {})) if (v) s.set(k, v);
+  const q = s.toString();
+  return <a className="btn" href={`/api/ekspor/${jenis}${q ? `?${q}` : ""}`} download>{label}</a>;
+}
+
 export function Status({ label, kelas }: { label: string; kelas: string }) {
   return <span className={`status ${kelas}`}>{label}</span>;
 }

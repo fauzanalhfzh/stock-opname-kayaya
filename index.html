@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stok Obat</title>
     <script>
-      // Terapkan tema tersimpan sebelum render supaya tidak berkedip.
+      // Tema terang bawaan; tema gelap hanya bila pernah dipilih. Dipasang sebelum render supaya tidak berkedip.
       try {
-        const t = localStorage.getItem("tema");
-        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        if (localStorage.getItem("tema") === "dark") document.documentElement.dataset.theme = "dark";
       } catch {}
     </script>
   </head>

@@ -148,6 +148,14 @@ export interface Dashboard {
   stok_rendah: Pick<Obat, "id" | "kode" | "nama" | "satuan" | "stok" | "stok_min" | "status">[];
 }
 
+export const LABEL_STOK: Record<StatusStok, string> = {
+  HABIS: "Habis", KRITIS: "Kritis", MENIPIS: "Menipis", AMAN: "Aman", BELUM_DIISI: "Isi stok awal",
+};
+
+export const LABEL_ED: Record<StatusEd, string> = {
+  EXPIRED: "Expired", ED30: "≤ 30 hari", ED60: "≤ 60 hari", ED90: "≤ 90 hari", AMAN: "Aman",
+};
+
 export function statusStok(stokAwal: number | null, stok: number, stokMin: number): StatusStok {
   if (stokAwal === null) return "BELUM_DIISI";
   if (stok <= 0) return "HABIS";

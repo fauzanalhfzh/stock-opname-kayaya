@@ -74,6 +74,7 @@ Buka http://localhost:5173. Tampilan diperbarui otomatis saat kode diubah; API b
 ## Data
 
 - Database: `data/stok-obat.db`. Salin file ini (saat server mati) untuk backup, atau unduh backup JSON dari halaman Referensi.
+- Ekspor ke Excel: tombol **Ekspor Excel** di Data Obat, Obat Masuk, Obat Keluar, dan Stock Opname mengekspor isi halaman sesuai filter. **Referensi → Ekspor semua data (Excel)** mengekspor semuanya dalam format template, sehingga bisa diimpor ulang dengan perintah di bawah.
 - Impor dari file Excel template Stock Opname Obat: `npm run import:excel -- "<file.xlsx>"`
   - `--uji` cek dulu tanpa menyimpan; `--paksa` kosongkan obat dan transaksi lama (salinan lama disimpan di `data/`)
   - `--lewati=Keluar!2` lewati baris tertentu; `--jumlah=Keluar!4=1` isi jumlah yang kosong

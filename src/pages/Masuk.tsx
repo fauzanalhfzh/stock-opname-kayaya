@@ -4,7 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { q, useHapusBaris, useSimpanMasuk } from "../api.ts";
 import { hariIni, type Masuk } from "../shared/types.ts";
 import { num, rupiah, tanggal } from "../format.ts";
-import { DataTable, Dialog, FormError, QueryGate } from "../components/ui.tsx";
+import { DataTable, Dialog, EksporLink, FormError, QueryGate } from "../components/ui.tsx";
 import { Field, keAngka, ObatSelect, SuggestInput } from "../components/fields.tsx";
 import { Periode } from "../components/Periode.tsx";
 
@@ -53,7 +53,10 @@ export function MasukPage() {
           <h1>Obat Masuk</h1>
           <p>Catat setiap penerimaan dari supplier atau PBF, satu baris per obat per batch. Stok langsung bertambah.</p>
         </div>
-        <button type="button" className="primary" onClick={() => setEdit("baru")}>Catat penerimaan</button>
+        <div className="head-actions">
+          <EksporLink jenis="masuk" params={{ dari, sampai }} />
+          <button type="button" className="primary" onClick={() => setEdit("baru")}>Catat penerimaan</button>
+        </div>
       </div>
       <div className="toolbar">
         <Field label="Cari"><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="obat, faktur, supplier, batch" /></Field>

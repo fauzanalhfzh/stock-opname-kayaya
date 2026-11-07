@@ -13,9 +13,7 @@ const NAV = [
 type Tema = "light" | "dark";
 
 function temaAwal(): Tema {
-  const t = document.documentElement.dataset.theme;
-  if (t === "light" || t === "dark") return t;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function Layout() {

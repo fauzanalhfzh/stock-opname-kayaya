@@ -129,10 +129,12 @@ try {
 
     const idObat = new Map<string, number>();
     for (const { no, v } of barisData(sheet("Master"), ["A", "B", "C", "D", "E", "F", "G"])) {
+      // Kolom M "Aktif" hanya ada di file hasil ekspor web; di template Excel kolom itu kolom bantu.
+      const aktif = teks(nilai(sheet("Master").getRow(no).getCell("M"))).toLowerCase() !== "tidak";
       coba("Master", no, () => {
         const o = repo.tambahObat({
           kode: teks(v.A), nama: teks(v.B), kategori: teks(v.C), satuan: teks(v.D),
-          harga: angka(v.E) ?? 0, stok_min: angka(v.F) ?? 0, stok_awal: angka(v.G), aktif: true,
+          harga: angka(v.E) ?? 0, stok_min: angka(v.F) ?? 0, stok_awal: angka(v.G), aktif,
         });
         idObat.set(o.kode, o.id);
         hitung.obat++;
@@ -162,9 +164,12 @@ try {
 
     for (const { no, v } of barisData(sheet("Keluar"), ["A", "B", "C", "D", "F", "I"]))
       coba("Keluar", no, () => {
+        // Kolom G berisi harga saat transaksi (angka di ekspor web, hasil rumus di template); kosong = harga Master.
+        const harga = angka(nilai(sheet("Keluar").getRow(no).getCell("G")));
         repo.simpanKeluar({
           tanggal: isoTanggal(v.A) ?? "", no_bukti: teksNomor(v.B), pasien: teks(v.C), obat_id: obatDari(v.D),
           jumlah: jumlahDari("Keluar", no, v.F, "Jumlah Keluar"), keterangan: teks(v.I),
+          ...(harga !== null && Number.isFinite(harga) ? { harga } : {}),
         });
         hitung.keluar++;
       });

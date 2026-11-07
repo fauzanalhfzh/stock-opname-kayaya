@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { q, useHapusReferensi, useRestore, useTambahReferensi } from "../api.ts";
 import type { JenisReferensi, ReferensiItem } from "../shared/types.ts";
-import { FormError, QueryGate } from "../components/ui.tsx";
+import { EksporLink, FormError, QueryGate } from "../components/ui.tsx";
 
 const JUDUL: Record<JenisReferensi, { judul: string; info: string }> = {
   kategori: { judul: "Kategori obat", info: "Pilihan wajib di Data Obat." },
@@ -23,7 +23,10 @@ export function ReferensiPage() {
           <h1>Referensi</h1>
           <p>Daftar pilihan yang dipakai di formulir. Menghapus pilihan tidak mengubah data yang sudah tersimpan.</p>
         </div>
-        <a className="btn" href="/api/backup" download>Unduh backup data (JSON)</a>
+        <div className="head-actions">
+          <a className="btn" href="/api/backup" download>Unduh backup data (JSON)</a>
+          <EksporLink jenis="lengkap" label="Ekspor semua data (Excel)" />
+        </div>
       </div>
 
       <Pulihkan />
@@ -97,6 +100,7 @@ function Pulihkan() {
       <div className="panel-body" style={{ display: "grid", gap: 10 }}>
         <p style={{ margin: 0 }}>
           Unduh backup di tempat asal, lalu pulihkan di tempat tujuan. Pemulihan <b>mengganti seluruh data</b> di sini dengan isi file.
+          File <b>Ekspor semua data (Excel)</b> berformat sama dengan template Excel stock opname dan bisa diimpor ulang lewat perintah <code>npm run import:excel</code>.
         </p>
         <label className="field" style={{ maxWidth: 420 }}>
           Pulihkan dari file backup (.json)

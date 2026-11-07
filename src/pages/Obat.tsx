@@ -4,7 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { q, useHapusObat, useSimpanObat } from "../api.ts";
 import type { Obat, ObatInput, StatusStok } from "../shared/types.ts";
 import { num, rupiah, STATUS_STOK } from "../format.ts";
-import { DataTable, Dialog, FormError, QueryGate, Status } from "../components/ui.tsx";
+import { DataTable, Dialog, EksporLink, FormError, QueryGate, Status } from "../components/ui.tsx";
 import { Field, keAngka } from "../components/fields.tsx";
 
 const col = createColumnHelper<Obat>();
@@ -61,7 +61,10 @@ export function ObatPage() {
           <h1>Data Obat</h1>
           <p>Stok = stok awal + obat masuk − obat keluar. Kode obat boleh diubah kapan saja; semua transaksi lama tetap terhubung.</p>
         </div>
-        <button type="button" className="primary" onClick={() => setEdit("baru")}>Tambah obat</button>
+        <div className="head-actions">
+          <EksporLink jenis="obat" params={{ cari, status, nonaktif: nonaktif ? "1" : undefined }} />
+          <button type="button" className="primary" onClick={() => setEdit("baru")}>Tambah obat</button>
+        </div>
       </div>
 
       <div className="toolbar">
