@@ -1,61 +1,85 @@
 /*
-  Design read: alat stok internal untuk petugas apotek/klinik, gaya klinis tenang dan padat data.
-  Dial: ENERGY 1 / RHYTHM 1 / MOTION 1.
-  - Warna: satu aksen hijau farmasi untuk aksi utama dan navigasi aktif; merah dan kuning hanya untuk status.
-  - Font: font sistem, karena dipakai di komputer kasir tanpa internet; angka memakai tabular-nums agar kolom rata.
+  Design read: alat stok internal untuk petugas apotek/klinik, gaya klinis tenang dan padat data,
+  dengan tema magenta-pink ala gelembung chat: latar magenta pekat, panel putih bulat besar,
+  sidebar pink lembut; tema gelap hitam dengan aksen pink terang.
+  - Warna: satu aksen magenta untuk aksi utama dan navigasi aktif; merah dan kuning hanya untuk status.
+  - Font: Poppins di-host sendiri di public/fonts agar tetap jalan di komputer kasir tanpa internet; angka memakai tabular-nums agar kolom rata.
   - Motif: garis status 4px di sisi kiri baris (seperti label strip obat), dipakai sama di tabel dan daftar peringatan.
   - Bayangan hanya untuk dialog (lapisan di atas halaman); panel lain cukup garis tepi.
 */
 
 :root {
-  --bg: #f4f6f4;
+  --bg: linear-gradient(160deg, #e62563 0%, #d81b60 55%, #c4114a 100%);
   --surface: #ffffff;
-  --surface-2: #eef2ef;
-  --text: #17201c;
-  --muted: #4f5b55;
-  --border: #d5ddd8;
-  --accent: #0f6e56;
-  --accent-hover: #0b5a46;
-  --accent-soft: #e1f0ea;
+  --surface-2: #fdf1f5;
+  --text: #221318;
+  --muted: #6b4753;
+  --border: #f0cfd9;
+  --accent: #d81b60;
+  --accent-hover: #b81550;
+  --accent-soft: #fbdbe4;
   --on-accent: #ffffff;
   --danger: #a8231a;
   --danger-soft: #fbe6e3;
   --warn: #805300;
   --warn-soft: #fbefd2;
   --ok: #2f6b3a;
-  --focus: #0b5cad;
-  --radius: 6px;
-  --radius-lg: 10px;
+  --focus: #1f0d13;
+  --on-bg: #ffffff;
+  --on-bg-muted: #ffe1ea;
+  --radius: 12px;
+  --radius-lg: 20px;
   color-scheme: light;
 }
 
 /* Tema terang adalah bawaan; tema gelap hanya bila dipilih lewat tombol tema. */
 :root[data-theme="dark"] {
-  --bg: #0f1412;
-  --surface: #161d1a;
-  --surface-2: #1d2622;
-  --text: #e5ebe8;
-  --muted: #a5b0aa;
-  --border: #2d3833;
-  --accent: #52c29d;
-  --accent-hover: #6fd1b0;
-  --accent-soft: #18332a;
-  --on-accent: #08130f;
+  --bg: #0d0d0d;
+  --surface: #1a1417;
+  --surface-2: #241a1f;
+  --text: #f5e9ee;
+  --muted: #c9a9b6;
+  --border: #35262d;
+  --accent: #ff2e7e;
+  --accent-hover: #ff5a97;
+  --accent-soft: #3a1224;
+  --on-accent: #16060c;
   --danger: #ff9184;
   --danger-soft: #3b1a17;
   --warn: #f0c36a;
   --warn-soft: #33280f;
   --ok: #8fd19b;
-  --focus: #8cc4ff;
+  --focus: #ffd0e2;
+  --on-bg: #f5e9ee;
+  --on-bg-muted: #c9a9b6;
   color-scheme: dark;
+}
+
+@font-face {
+  font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/fonts/poppins-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("/fonts/poppins-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/fonts/poppins-700.woff2") format("woff2");
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -71,11 +95,27 @@ a { color: var(--accent); }
 /* ------------------------------------------------------------ shell */
 .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
 .sidebar {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: #f6bccb;
+  border-right: 1px solid #e79db1;
   padding: 20px 12px;
   display: flex; flex-direction: column; gap: 4px;
   position: sticky; top: 0; height: 100vh;
+  --text: #2a1218;
+  --muted: #6a3042;
+  --surface-2: #ef9fb5;
+  --border: #e79db1;
+  --accent: #a3124a;
+  --accent-soft: #ffffff;
+}
+:root[data-theme="dark"] .sidebar {
+  background: #141014;
+  border-right-color: #2b1f25;
+  --text: #f5e9ee;
+  --muted: #c9a9b6;
+  --surface-2: #241a1f;
+  --border: #35262d;
+  --accent: #ff2e7e;
+  --accent-soft: #3a1224;
 }
 .brand { font-weight: 700; font-size: 1.05rem; padding: 0 10px 16px; display: flex; justify-content: space-between; align-items: center; }
 .brand small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
@@ -89,13 +129,20 @@ a { color: var(--accent); }
 .sidebar-foot { margin-top: auto; padding: 0 4px; display: grid; gap: 8px; }
 .menu-btn { display: none; }
 main { padding: 28px 32px 48px; min-width: 0; }
-.page-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
-.page-head p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.page-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; color: var(--on-bg); }
+.page-head p { margin: 4px 0 0; color: var(--on-bg-muted); max-width: 62ch; }
+/* Teks yang berdiri langsung di atas latar magenta memakai warna terang; teks di dalam panel tetap gelap. */
+.toolbar label.field, .toolbar .check { color: var(--on-bg); }
+.toolbar label.field .hint { color: var(--on-bg-muted); }
+main > .state { color: var(--on-bg-muted); }
+main > .state strong { color: var(--on-bg); }
+main > .state a { color: var(--on-bg); text-decoration: underline; }
 .head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar { position: static; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid #e79db1; }
+  :root[data-theme="dark"] .sidebar { border-bottom-color: #2b1f25; }
   .brand { padding: 0; }
   .menu-btn { display: inline-flex; }
   .nav, .sidebar-foot { display: none; }
@@ -167,7 +214,7 @@ tr[data-tone="danger-strong"] td:first-child { box-shadow: inset 4px 0 0 var(--d
 .status.ok { color: var(--ok); padding-left: 0; }
 .status.muted { color: var(--muted); padding-left: 0; font-weight: 500; }
 .minus { color: var(--danger); font-weight: 600; }
-.plus { color: var(--focus); font-weight: 600; }
+.plus { color: var(--accent); font-weight: 600; }
 
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 
@@ -184,9 +231,9 @@ dialog {
   border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0;
   background: var(--surface); color: var(--text);
   width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .22);
+  box-shadow: 0 18px 48px rgba(90, 8, 35, .35);
 }
-dialog::backdrop { background: rgba(10, 16, 13, .45); }
+dialog::backdrop { background: rgba(45, 5, 20, .55); }
 .dialog-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-body { padding: 16px 20px; display: grid; gap: 14px; }
 .dialog-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
